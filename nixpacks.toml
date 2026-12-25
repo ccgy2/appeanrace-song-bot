@@ -2,9 +2,12 @@
 [variables]
 NIXPACKS_PYTHON_VERSION = "3.12"
 AUDIO_PROFILE = "economy"
+MALLOC_ARENA_MAX = "1"
+MALLOC_TRIM_THRESHOLD_ = "131072"
+MALLOC_MMAP_THRESHOLD_ = "131072"
 
 [phases.setup]
 nixPkgs = ["...", "ffmpeg", "libopus", "deno"]
 
 [start]
-cmd = "python main.py"
+cmd = "python -OO main.py"

@@ -14,6 +14,7 @@ import uuid
 from config import ROOT, Settings
 from validation import AUDIO_EXTENSIONS, EVENTS
 from persistence import require_upload_storage
+from memory_tuning import drop_file_cache
 
 
 class Assets:
@@ -98,10 +99,15 @@ class Assets:
         duration = self._probe(path)
         digest = hashlib.sha256()
         with path.open('rb') as stream:
+            checked = 0
             while chunk := stream.read(1024 * 1024):
                 if stop is not None and stop.is_set():
                     raise InterruptedError('파일 검사가 중단됐습니다.')
                 digest.update(chunk)
+                checked += len(chunk)
+                if checked % (16 * 1024 * 1024) == 0:
+                    drop_file_cache(stream.fileno(), 0, checked)
+            drop_file_cache(stream.fileno())
         return {'duration': duration, 'sha256': digest.hexdigest()}
 
     def commit_staged(self, asset_id: str, name: str, stage: Path, size: int, inspected: dict) -> dict:

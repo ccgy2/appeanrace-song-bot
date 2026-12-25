@@ -69,6 +69,8 @@ class Store:
             self.sql.execute('PRAGMA journal_mode=WAL')
             self.sql.execute('PRAGMA busy_timeout=30000')
             self.sql.execute('PRAGMA synchronous=NORMAL')
+            # 연결(봇)마다 기본 2MB까지 커지는 페이지 캐시를 256KB로 제한한다.
+            self.sql.execute('PRAGMA cache_size=-256')
             self.sql.execute('CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, body TEXT NOT NULL)')
             self.sql.commit()
             self.mode = 'local'

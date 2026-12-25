@@ -20,6 +20,7 @@ from event_tracks import event_tracks
 from validation import EVENTS, song_category, saved_volume_percent
 from youtube_resolver import YouTubeResolver
 from audio_runtime import voice_play_options
+from memory_tuning import request_release
 
 log = logging.getLogger(__name__)
 
@@ -206,6 +207,7 @@ class Player:
                 elif (isinstance(exit_code, int) and exit_code != 0) or getattr(decoder, 'appearance_frame_count', None) == 0:
                     error = RuntimeError('오디오 데이터를 재생하지 못했습니다.')
             def publish():
+                request_release()
                 if self.generation[guild.id] == generation:
                     self.now[guild.id] = {'title': title, 'team': team, 'status': 'error' if error else 'finished'}
                     if error:

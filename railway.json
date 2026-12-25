@@ -7,7 +7,12 @@
   "deploy": {
     "numReplicas": 1,
     "overlapSeconds": 0,
-    "startCommand": "python main.py",
+    "startCommand": "python -OO main.py",
+    "limitOverride": {
+      "containers": {
+        "memoryBytes": 805306368
+      }
+    },
     "healthcheckPath": "/healthz",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

@@ -6,6 +6,7 @@ import re
 import time
 import unicodedata
 import zipfile
+from memory_tuning import drop_file_cache
 
 
 def original_filename(name: str, fallback: str) -> str:
@@ -45,6 +46,8 @@ def write_music_backup(handle, assets, metadata):
             audio_path = 'uploads/' + name
             metadata_path = 'asset-metadata/' + meta.name
             archive.write(asset['path'], audio_path)
+            with asset['path'].open('rb') as source:
+                drop_file_cache(source.fileno())
             archive.write(meta, metadata_path)
             included.append(meta.stem)
             mapping[meta.stem] = {'archivePath': audio_path, 'metadataPath': metadata_path,

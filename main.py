@@ -17,6 +17,7 @@ from validation import EVENTS, clean_name, parse_song_args
 from voice import VoiceError
 from webapp import WebPanel
 from permissions import allowed, discord_role, DISCORD_ROLE_NAMES, LEGACY_PLAYER_ROLE
+from memory_tuning import request_release, tune_event_loop
 
 log = logging.getLogger('appearance')
 ENTRANCE_ROLE = '등장곡 재생인'
@@ -107,6 +108,7 @@ class AppearanceBot(commands.Bot):
             if self.slot == 'primary' and self.settings.secondary_token:
                 await self.store.ensure_dual_team_defaults(guild.id)
             await self.manage_idle(guild)
+        request_release()  # 시작·서버 목록 수신 때 임시로 쓴 메모리를 돌려준다.
 
     async def on_command_error(self, ctx, error):
         if isinstance(error, commands.CommandNotFound):
@@ -713,6 +715,7 @@ def create_bot(settings: Settings, *, slot: str = 'primary', label: str | None =
 
 
 async def run():
+    tune_event_loop()
     settings = Settings.from_env()
     # Runtime DB is SQLite. Optional legacy Firestore recovery is a one-time, non-fatal import.
     if __import__('os').getenv('MIGRATE_FIRESTORE_ONCE', '').strip().lower() in {'1','true','yes','on'}:

@@ -20,6 +20,7 @@ import weakref
 
 from assets import Assets
 from persistence import require_upload_storage
+from memory_tuning import drop_file_cache, request_release
 
 
 CHUNK_BYTES = 4 * 1024 * 1024
@@ -347,7 +348,8 @@ class UploadSessions:
         with self._part(item['id']).open('r+b') as stream:
             stream.flush()
             os.fsync(stream.fileno())
-        updated = {**item, 'offset': offset, 'updatedAt': time.time()}
+            drop_file_cache(stream.fileno())  # 디스크에 기록된 뒤라 캐시가 필요 없다.
+        updated ={**item, 'offset': offset, 'updatedAt': time.time()}
         self._write(updated)
         return updated
 
@@ -427,6 +429,8 @@ class UploadSessions:
             if self._tasks.get(ident) is completed:
                 self._tasks.pop(ident, None)
                 self._stops.pop(ident, None)
+            if not self._closed:
+                request_release()
             if not completed.cancelled():
                 completed.exception()  # Never leave an unobserved background error.
         task.add_done_callback(done)
